@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Library - {% block title %}Auth{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+  
+  <div class="auth-split-layout">
+    
+    <!-- LEFT SIDE: IMAGE -->
+    <div class="auth-image">
+      <!-- If you want to use your own image, place it in static/ and change the URL below -->
+      <div class="image-overlay">
+        <h1>Library</h1>
+        <p>Where Knowledge Meets Innovation</p>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: FORM -->
+    <div class="auth-form-side">
+      <div class="auth-card">
+        
+        <div class="auth-header">
+          <h2>{% block form_title %}Welcome{% endblock %}</h2>
+        </div>
+
+        {% for m in get_flashed_messages() %}
+          <div class="flash">{{ m }}</div>
+        {% endfor %}
+        
+        {% block body %}{% endblock %}
+        
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

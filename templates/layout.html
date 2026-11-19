@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  
+  <div class="app-layout">
+    
+    <!-- SIDEBAR NAVIGATION -->
+    <nav class="sidebar">
+      <a class="brand" href="{{ url_for('books') }}"> Library</a>
+      
+      <div class="links">
+       <a href="{{ url_for('categories') }}">Catalog (Folders)</a>
+        
+        {% if user %}
+          {% if user.role == 'librarian' %}
+            <a href="{{ url_for('loans') }}">Books Management</a>
+          {% else %}
+            <a href="{{ url_for('loans') }}">Borrowed Books</a>
+          {% endif %}
+          
+          <hr class="divider">
+          
+          <div class="whoami">
+            <span class="role">Logged in as:</span><br>
+            <strong>{{ user.unique_id }}</strong><br>
+            <span class="role">({{ user.role | capitalize }})</span>
+          </div>
+          <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        {% else %}
+          <hr class="divider">
+          <a href="{{ url_for('login') }}">Login</a>
+          <a href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      {% for m in get_flashed_messages() %}
+        <div class="flash">{{ m }}</div>
+      {% endfor %}
+      
+      <div class="container">
+        {% block body %}{% endblock %}
+      </div>
+    </main>
+
+  </div>
+
+</body>
+</html>

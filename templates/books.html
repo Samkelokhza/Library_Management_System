@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+{% block body %}
+<div class="page-header">
+  <div style="display: flex; align-items: center; gap: 1rem;">
+    {% if current_category %}
+      <a href="{{ url_for('categories') }}" class="btn-back">← Folders</a>
+      <h2>{{ current_category }} Books</h2>
+    {% else %}
+      <h2>All Books</h2>
+    {% endif %}
+  </div>
+</div>
+
+<form method="get" class="search">
+  {% if current_category %}
+    <input type="hidden" name="category" value="{{ current_category }}">
+  {% endif %}
+  <input name="q" value="{{ q }}" placeholder="Search title, author, or code...">
+  <button type="submit">Search</button>
+</form>
+
+{% if user.role == 'librarian' %}
+<form method="post" action="{{ url_for('add_book') }}" class="card inline-form">
+  <h3>Add a new book</h3>
+  <input name="title" placeholder="Title" required>
+  <input name="author" placeholder="Author">
+  <select name="category" required>
+    <option value="" disabled selected>Category</option>
+    <option value="Fiction">Fiction</option>
+    <option value="History">History</option>
+    <option value="Science">Science</option>
+    <option value="Computer Science">Computer Science</option>
+    <option value="Business & Economics">Business & Economics</option>
+  </select>
+  <button type="submit">Add book</button>
+</form>
+{% endif %}
+
+<table class="books">
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Title</th>
+      <th>Author</th>
+      <th>Available</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for b in books %}
+    <tr>
+      <td><span class="badge">{{ b.code }}</span></td>
+      <td class="book-title">{{ b.title }}</td>
+      <td>{{ b.author or '—' }}</td>
+      <td>{{ b.available }}</td>
+      <td>
+        {% if b.available > 0 %}
+        <form method="post" action="{{ url_for('borrow', book_id=b.id) }}">
+          <button type="submit">Borrow</button>
+        </form>
+        {% else %}
+        <span class="muted">Out of stock</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="muted" style="text-align:center;">No books found in this category.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

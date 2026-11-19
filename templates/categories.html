@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block body %}
+<div class="page-header">
+  <h2>Book Categories</h2>
+  <p class="muted">Select a folder to browse books.</p>
+</div>
+
+<div class="category-grid">
+  {% for cat in categories %}
+  <a href="{{ url_for('books', category=cat.category) }}" class="category-card">
+    <div class="folder-icon">📁</div>
+    <div class="category-info">
+      <h3>{{ cat.category }}</h3>
+      <p>{{ cat.book_count }} Book(s)</p>
+    </div>
+  </a>
+  {% else %}
+  <p class="muted">No categories found. Please seed the database.</p>
+  {% endfor %}
+</div>
+{% endblock %}

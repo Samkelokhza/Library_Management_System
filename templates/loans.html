@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+{% block body %}
+<div class="page-header">
+  <h2>{% if user.role == 'librarian' %}Book  Management & History{% else %}My Borrowed Books{% endif %}</h2>
+  <p class="muted">
+    {% if user.role == 'librarian' %}
+      View all active and returned books across the library.
+    {% else %}
+      View your currently borrowed books and their return deadlines.
+    {% endif %}
+  </p>
+</div>
+
+<table class="loans">
+  <thead>
+    <tr>
+      <th>Book Title</th>
+      {% if user.role == 'librarian' %}<th>Student</th>{% endif %}
+      <th>Borrowed</th>
+      <th>Due Date</th>
+      {% if user.role != 'librarian' %}
+        <th>Time Left</th>
+      {% endif %}
+      <th>Status</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for loan, days_borrowed, days_remaining, overdue in loans %}
+    <tr class="{% if loan.returned_at %}returned-row{% endif %}">
+      <td class="book-title">{{ loan.title }}</td>
+      
+      {% if user.role == 'librarian' %}
+        <td>
+          <strong>{{ loan.student_id }}</strong><br>
+          <span class="muted" style="font-size: 0.85em;">{{ loan.student_name }}</span>
+        </td>
+      {% endif %}
+      
+      <td>{{ loan.borrowed_at[:10] }}</td>
+      <td>{{ loan.due_at[:10] }}</td>
+
+      {% if user.role != 'librarian' %}
+        <td class="{% if overdue %}overdue{% endif %}">
+          {% if overdue %}
+            {{ -days_remaining }} day(s) OVERDUE
+          {% else %}
+            {{ days_remaining }} day(s)
+          {% endif %}
+        </td>
+      {% endif %}
+      
+      <td>
+        {% if loan.returned_at %}
+          <span class="status-badge status-returned">Returned</span>
+        {% elif overdue %}
+          <span class="status-badge status-overdue">Overdue</span>
+        {% else %}
+          <span class="status-badge status-active">Active</span>
+        {% endif %}
+      </td>
+
+      <td>
+        {% if not loan.returned_at %}
+          <form method="post" action="{{ url_for('return_book', loan_id=loan.id) }}">
+            <button type="submit" class="btn-return">Return Book</button>
+          </form>
+        {% else %}
+          <span class="muted" style="font-size: 0.85em;">Returned: {{ loan.returned_at[:10] }}</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="{% if user.role == 'librarian' %}7{% else %}6{% endif %}" class="muted" style="text-align:center; padding: 2rem;">
+        No records found.
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

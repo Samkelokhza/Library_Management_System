@@ -1,0 +1,28 @@
+{% extends "auth_layout.html" %}
+{% block title %}Login{% endblock %}
+{% block form_title %}Welcome Back{% endblock %}
+
+{% block body %}
+<form method="post">
+  <label>Email address
+    <input name="email" type="email" placeholder="" required>
+  </label>
+
+  <label>Password
+    <input name="password" type="password" placeholder="" required>
+  </label>
+
+  <div class="auth-options">
+    <label class="remember-me">
+      <input type="checkbox" name="remember"> Remember me
+    </label>
+    <a href="#" class="forgot-link">Forgot Password?</a>
+  </div>
+
+  <button type="submit" class="btn-login">Log in</button>
+</form>
+
+<p class="auth-switch">
+  Don't have an account? <a href="{{ url_for('register') }}">Create an account</a>
+</p>
+{% endblock %}
